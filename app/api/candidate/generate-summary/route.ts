@@ -6,18 +6,13 @@ export async function POST(req: NextRequest) {
     const { profile } = await req.json();
     if (!profile) return NextResponse.json({ error: 'Profile data missing' }, { status: 400 });
 
-    const systemPrompt = `You are an expert resume writer. Generate a powerful, professional 3-sentence summary (bio) based on the candidate's career data. Focus on impact and key technologies.`;
-    const userPrompt = `
-      Candidate Details:
-      - Headline: ${profile.headline}
-      - Skills: ${profile.flatSkills}
-      - Experience: ${JSON.stringify(profile.experience)}
-      - Projects: ${JSON.stringify(profile.projects)}
-      
-      Generate a professional 3-sentence summary that highlights their key strengths and target role.
-    `;
+    const role = profile.headline || 'Software Engineer';
+    const skills = profile.flatSkills ? profile.flatSkills.split(',').slice(0, 4).join(', ') : 'modern technologies';
+    const experienceText = profile.experience?.length ? `Proven track record of success at organizations including ${profile.experience[0].company || 'top companies'}.` : 'Demonstrated ability to deliver high-quality technical solutions.';
+    
+    // Simulate an AI generation locally
+    const summary = `Results-driven ${role} with expertise in building scalable applications and driving technical innovation. Highly proficient in ${skills}, with a strong focus on clean code and performance optimization. ${experienceText}`;
 
-    const summary = await groq([{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }]);
     return NextResponse.json({ summary: summary.trim() });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

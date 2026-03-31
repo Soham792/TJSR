@@ -14,11 +14,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 // ─── Types ────────────────────────────────────────────────────────────────────
 type ActiveTab = 'score' | 'build' | 'ats' | 'generate';
 
-interface SkillGroup  { category: string; skills: string }
-interface EduRow      { degree: string; institution: string; year: string; cgpa: string; field: string }
-interface ExpRow      { title: string; company: string; startDate: string; endDate: string; current: boolean; description: string }
-interface ProjRow     { name: string; url: string; techStack: string; description: string }
-interface CertRow     { title: string; url: string }
+interface SkillGroup { category: string; skills: string }
+interface EduRow { degree: string; institution: string; year: string; cgpa: string; field: string }
+interface ExpRow { title: string; company: string; startDate: string; endDate: string; current: boolean; description: string }
+interface ProjRow { name: string; url: string; techStack: string; description: string }
+interface CertRow { title: string; url: string }
 
 interface ResumeForm {
   name: string; phone: string; email: string; headline: string; location: string;
@@ -41,7 +41,7 @@ interface ATSResult {
 }
 
 interface SectionScore { name: string; present: boolean }
-interface ScoreResult  {
+interface ScoreResult {
   score: number;
   strengths: string[];
   improvements: string[];
@@ -69,41 +69,41 @@ const LS_KEY = 'resume-builder-form-v1';
 
 // ─── NLP Engine ───────────────────────────────────────────────────────────────
 const STOP_WORDS = new Set([
-  'a','an','the','and','or','but','in','on','at','to','for','of','with','by','from',
-  'is','are','was','were','be','been','being','have','has','had','do','does','did',
-  'will','would','could','should','may','might','can','this','that','these','those',
-  'i','we','you','he','she','it','they','my','our','your','his','her','its','their',
-  'as','if','then','than','when','where','how','what','which','who','not','no','nor',
-  'so','yet','both','either','neither','each','every','all','any','few','more','most',
-  'other','some','such','into','through','during','before','after','above','below',
-  'out','off','over','under','again','further','there','here','about','up','down',
-  'am','get','set','use','also','just','like','make','take','come','go','new','one',
-  'two','three','time','year','work','team','using','used','include','including',
-  'experience','knowledge','skills','skill','able','well','strong','good','great',
+  'a', 'an', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from',
+  'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did',
+  'will', 'would', 'could', 'should', 'may', 'might', 'can', 'this', 'that', 'these', 'those',
+  'i', 'we', 'you', 'he', 'she', 'it', 'they', 'my', 'our', 'your', 'his', 'her', 'its', 'their',
+  'as', 'if', 'then', 'than', 'when', 'where', 'how', 'what', 'which', 'who', 'not', 'no', 'nor',
+  'so', 'yet', 'both', 'either', 'neither', 'each', 'every', 'all', 'any', 'few', 'more', 'most',
+  'other', 'some', 'such', 'into', 'through', 'during', 'before', 'after', 'above', 'below',
+  'out', 'off', 'over', 'under', 'again', 'further', 'there', 'here', 'about', 'up', 'down',
+  'am', 'get', 'set', 'use', 'also', 'just', 'like', 'make', 'take', 'come', 'go', 'new', 'one',
+  'two', 'three', 'time', 'year', 'work', 'team', 'using', 'used', 'include', 'including',
+  'experience', 'knowledge', 'skills', 'skill', 'able', 'well', 'strong', 'good', 'great',
 ]);
 
 const ACTION_VERBS = [
-  'achieved','implemented','developed','designed','built','created','optimized',
-  'improved','led','managed','delivered','launched','reduced','increased','generated',
-  'established','coordinated','automated','engineered','deployed','maintained',
-  'collaborated','streamlined','spearheaded','architected','integrated','analyzed',
-  'resolved','configured','debugged','mentored','trained','scaled','accelerated',
-  'executed','facilitated','transformed','pioneered','authored','orchestrated',
+  'achieved', 'implemented', 'developed', 'designed', 'built', 'created', 'optimized',
+  'improved', 'led', 'managed', 'delivered', 'launched', 'reduced', 'increased', 'generated',
+  'established', 'coordinated', 'automated', 'engineered', 'deployed', 'maintained',
+  'collaborated', 'streamlined', 'spearheaded', 'architected', 'integrated', 'analyzed',
+  'resolved', 'configured', 'debugged', 'mentored', 'trained', 'scaled', 'accelerated',
+  'executed', 'facilitated', 'transformed', 'pioneered', 'authored', 'orchestrated',
 ];
 
 // Context-aware verb selection (NLP heuristic)
 const CONTEXT_VERB_MAP: [RegExp, string][] = [
-  [/automat|script|bot|workflow/,         'Automated'],
-  [/design|architect|structur|layout/,    'Designed'],
-  [/test|debug|fix|bug|issue|resolv/,     'Debugged'],
-  [/deploy|releas|launch|ship|publish/,   'Deployed'],
-  [/analyz|data|metric|report|insight/,   'Analyzed'],
-  [/reduc|decreas|lower|minimiz|cut/,     'Reduced'],
-  [/increas|grow|boost|scale|expand/,     'Scaled'],
-  [/lead|manag|oversee|direct|head/,      'Led'],
-  [/collaborat|team|partner|coordin/,     'Collaborated'],
-  [/optim|improv|enhanc|refactor|speed/,  'Optimized'],
-  [/build|develop|creat|implement|code/,  'Developed'],
+  [/automat|script|bot|workflow/, 'Automated'],
+  [/design|architect|structur|layout/, 'Designed'],
+  [/test|debug|fix|bug|issue|resolv/, 'Debugged'],
+  [/deploy|releas|launch|ship|publish/, 'Deployed'],
+  [/analyz|data|metric|report|insight/, 'Analyzed'],
+  [/reduc|decreas|lower|minimiz|cut/, 'Reduced'],
+  [/increas|grow|boost|scale|expand/, 'Scaled'],
+  [/lead|manag|oversee|direct|head/, 'Led'],
+  [/collaborat|team|partner|coordin/, 'Collaborated'],
+  [/optim|improv|enhanc|refactor|speed/, 'Optimized'],
+  [/build|develop|creat|implement|code/, 'Developed'],
 ];
 
 function getContextVerb(text: string): string {
@@ -111,36 +111,36 @@ function getContextVerb(text: string): string {
   for (const [re, verb] of CONTEXT_VERB_MAP) {
     if (re.test(lower)) return verb;
   }
-  const fallbacks = ['Implemented','Developed','Engineered','Built','Established'];
+  const fallbacks = ['Implemented', 'Developed', 'Engineered', 'Built', 'Established'];
   return fallbacks[Math.floor(Math.random() * fallbacks.length)];
 }
 
 const SKILL_TAXONOMY: Record<string, string[]> = {
   'Programming Languages': [
-    'python','javascript','typescript','java','c++','c#','go','rust','ruby','php',
-    'swift','kotlin','r','matlab','scala','dart','bash','perl','c','sql','lua',
+    'python', 'javascript', 'typescript', 'java', 'c++', 'c#', 'go', 'rust', 'ruby', 'php',
+    'swift', 'kotlin', 'r', 'matlab', 'scala', 'dart', 'bash', 'perl', 'c', 'sql', 'lua',
   ],
   'Frameworks & Libraries': [
-    'react','next.js','nextjs','vue','angular','node.js','nodejs','express','django',
-    'flask','spring','rails','laravel','fastapi','tensorflow','pytorch','keras',
-    'scikit-learn','pandas','numpy','tailwind','bootstrap','redux','graphql','prisma',
-    'socket.io','electron','flutter','svelte','remix',
+    'react', 'next.js', 'nextjs', 'vue', 'angular', 'node.js', 'nodejs', 'express', 'django',
+    'flask', 'spring', 'rails', 'laravel', 'fastapi', 'tensorflow', 'pytorch', 'keras',
+    'scikit-learn', 'pandas', 'numpy', 'tailwind', 'bootstrap', 'redux', 'graphql', 'prisma',
+    'socket.io', 'electron', 'flutter', 'svelte', 'remix',
   ],
   'Tools & Cloud': [
-    'git','docker','kubernetes','aws','azure','gcp','linux','nginx','mongodb',
-    'postgresql','mysql','redis','firebase','supabase','figma','jira','jenkins',
-    'terraform','ansible','prometheus','grafana','elasticsearch','kafka','vercel',
-    'netlify','heroku','cloudflare','postman','github','gitlab',
+    'git', 'docker', 'kubernetes', 'aws', 'azure', 'gcp', 'linux', 'nginx', 'mongodb',
+    'postgresql', 'mysql', 'redis', 'firebase', 'supabase', 'figma', 'jira', 'jenkins',
+    'terraform', 'ansible', 'prometheus', 'grafana', 'elasticsearch', 'kafka', 'vercel',
+    'netlify', 'heroku', 'cloudflare', 'postman', 'github', 'gitlab',
   ],
   'Security': [
-    'penetration testing','nmap','metasploit','burp suite','wireshark','kali',
-    'owasp','ctf','cryptography','network security','cybersecurity','siem',
-    'vulnerability assessment','ethical hacking','tryhackme','hackthebox','oscp',
+    'penetration testing', 'nmap', 'metasploit', 'burp suite', 'wireshark', 'kali',
+    'owasp', 'ctf', 'cryptography', 'network security', 'cybersecurity', 'siem',
+    'vulnerability assessment', 'ethical hacking', 'tryhackme', 'hackthebox', 'oscp',
   ],
   'Soft Skills': [
-    'leadership','communication','teamwork','problem solving','agile','scrum',
-    'mentoring','presentation','critical thinking','time management','collaboration',
-    'adaptability','project management',
+    'leadership', 'communication', 'teamwork', 'problem solving', 'agile', 'scrum',
+    'mentoring', 'presentation', 'critical thinking', 'time management', 'collaboration',
+    'adaptability', 'project management',
   ],
 };
 
@@ -169,12 +169,12 @@ function bigrams(text: string): string[] {
 // Multi-word technical phrase patterns for JD analysis
 const PHRASE_PATTERNS = [
   /machine learning/g, /deep learning/g, /natural language processing/g,
-  /computer vision/g,  /data science/g,  /cloud computing/g,
-  /full[- ]?stack/g,   /front[- ]?end/g, /back[- ]?end/g,
-  /ci\/cd/g,           /rest api/g,      /restful api/g,
-  /test[- ]?driven/g,  /object[- ]?oriented/g, /agile methodology/g,
-  /version control/g,  /data structures/g,     /microservices/g,
-  /system design/g,    /penetration testing/g,  /network security/g,
+  /computer vision/g, /data science/g, /cloud computing/g,
+  /full[- ]?stack/g, /front[- ]?end/g, /back[- ]?end/g,
+  /ci\/cd/g, /rest api/g, /restful api/g,
+  /test[- ]?driven/g, /object[- ]?oriented/g, /agile methodology/g,
+  /version control/g, /data structures/g, /microservices/g,
+  /system design/g, /penetration testing/g, /network security/g,
 ];
 
 function extractPhrases(text: string): string[] {
@@ -236,22 +236,22 @@ function runATS(form: ResumeForm, jd: string): ATSResult {
     score >= 70
       ? `Strong match — your resume aligns with ${matched.length}/${allTerms.length} key requirements. You're well-positioned for this role.`
       : score >= 45
-      ? `Moderate match. Adding "${missing.slice(0, 3).join('", "')}" to relevant sections could significantly boost your score.`
-      : `Below ATS threshold. Prioritise including: ${missing.slice(0, 5).join(', ')}.`;
+        ? `Moderate match. Adding "${missing.slice(0, 3).join('", "')}" to relevant sections could significantly boost your score.`
+        : `Below ATS threshold. Prioritise including: ${missing.slice(0, 5).join(', ')}.`;
 
   return { score, matchedKeywords: matched.slice(0, 20), missingKeywords: missing.slice(0, 15), feedback };
 }
 
 // ── Resume text analyser (for the Score tab) ────────────────────────────────
 const SECTION_DEFS: { name: string; keywords: string[] }[] = [
-  { name: 'Contact Info',       keywords: ['phone','email','@','linkedin','github','portfolio'] },
-  { name: 'Summary / Profile',  keywords: ['summary','objective','profile','about','overview'] },
-  { name: 'Education',          keywords: ['education','degree','university','college','bachelor','master','b.e','b.tech','b.sc','cgpa','gpa'] },
-  { name: 'Work Experience',    keywords: ['experience','employment','intern','engineer','developer','analyst','manager'] },
-  { name: 'Skills',             keywords: ['skills','technologies','technical','proficiency','tools','languages'] },
-  { name: 'Projects',           keywords: ['project','portfolio','built','developed','created','implemented'] },
-  { name: 'Certifications',     keywords: ['certification','certificate','certified','credential','course'] },
-  { name: 'Achievements',       keywords: ['achievement','award','recognition','honor','ranked','winner','prize'] },
+  { name: 'Contact Info', keywords: ['phone', 'email', '@', 'linkedin', 'github', 'portfolio'] },
+  { name: 'Summary / Profile', keywords: ['summary', 'objective', 'profile', 'about', 'overview'] },
+  { name: 'Education', keywords: ['education', 'degree', 'university', 'college', 'bachelor', 'master', 'b.e', 'b.tech', 'b.sc', 'cgpa', 'gpa'] },
+  { name: 'Work Experience', keywords: ['experience', 'employment', 'intern', 'engineer', 'developer', 'analyst', 'manager'] },
+  { name: 'Skills', keywords: ['skills', 'technologies', 'technical', 'proficiency', 'tools', 'languages'] },
+  { name: 'Projects', keywords: ['project', 'portfolio', 'built', 'developed', 'created', 'implemented'] },
+  { name: 'Certifications', keywords: ['certification', 'certificate', 'certified', 'credential', 'course'] },
+  { name: 'Achievements', keywords: ['achievement', 'award', 'recognition', 'honor', 'ranked', 'winner', 'prize'] },
 ];
 
 function analyzeText(text: string): ScoreResult {
@@ -373,14 +373,14 @@ function buildResumeHTML(form: ResumeForm): string {
     ? form.skillGroups
     : form.flatSkills ? [{ category: 'Skills', skills: form.flatSkills }] : [];
 
-  const e = (s: string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const e = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const bullets = (text: string) =>
     text.split('\n').filter(b => b.trim())
-      .map(b => `<li>${e(b.trim().replace(/^[-•*–]\s*/,''))}</li>`).join('');
+      .map(b => `<li>${e(b.trim().replace(/^[-•*–]\s*/, ''))}</li>`).join('');
 
   return `<!DOCTYPE html><html><head>
-<meta charset="UTF-8"><title>${e(form.name||'Resume')}</title>
+<meta charset="UTF-8"><title>${e(form.name || 'Resume')}</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Georgia',serif;font-size:10.5pt;line-height:1.45;color:#111;padding:.6in .75in;max-width:8.5in;margin:0 auto}
@@ -422,75 +422,75 @@ ul.ach li{font-size:10.5pt;color:#333;margin-bottom:2px}
   <button onclick="window.print()">⬇ Download / Print as PDF</button>
   <button onclick="window.close()">✕ Close</button>
 </div>
-<h1>${e(form.name||'Your Name')}</h1>
-${form.headline?`<p class="subhead">${e(form.headline)}</p>`:''}
+<h1>${e(form.name || 'Your Name')}</h1>
+${form.headline ? `<p class="subhead">${e(form.headline)}</p>` : ''}
 <p class="contact">
-${[form.phone,form.location].filter(Boolean).map(e).join('<span class="sep">|</span>')}
-${(form.phone||form.location)&&(form.github||form.linkedin||form.portfolio)?'<br>':''}
+${[form.phone, form.location].filter(Boolean).map(e).join('<span class="sep">|</span>')}
+${(form.phone || form.location) && (form.github || form.linkedin || form.portfolio) ? '<br>' : ''}
 ${[
-  form.github   && `<a href="https://${e(form.github)}">${e(form.github)}</a>`,
-  form.linkedin && `<a href="https://${e(form.linkedin)}">${e(form.linkedin)}</a>`,
-  form.portfolio&& `<a href="https://${e(form.portfolio)}">${e(form.portfolio)}</a>`,
-].filter(Boolean).join('<span class="sep">|</span>')}
+      form.github && `<a href="https://${e(form.github)}">${e(form.github)}</a>`,
+      form.linkedin && `<a href="https://${e(form.linkedin)}">${e(form.linkedin)}</a>`,
+      form.portfolio && `<a href="https://${e(form.portfolio)}">${e(form.portfolio)}</a>`,
+    ].filter(Boolean).join('<span class="sep">|</span>')}
 </p>
 <hr class="rule">
 
-${form.bio?`<div class="sec">Professional Summary</div><p class="summary">${e(form.bio)}</p>`:''}
+${form.bio ? `<div class="sec">Professional Summary</div><p class="summary">${e(form.bio)}</p>` : ''}
 
-${form.education.some(r=>r.degree.trim())?`
+${form.education.some(r => r.degree.trim()) ? `
 <div class="sec">Education</div>
-${form.education.filter(r=>r.degree.trim()).map(r=>`
+${form.education.filter(r => r.degree.trim()).map(r => `
 <div class="edu-row">
-  <div><div class="deg">${e(r.degree)}${r.field?` — ${e(r.field)}`:''}</div>${r.institution?`<div class="inst">${e(r.institution)}</div>`:''}</div>
-  <div class="edu-r">${r.year?`<div>${e(r.year)}</div>`:''} ${r.cgpa?`<div>${e(r.cgpa)}</div>`:''}</div>
-</div>`).join('')}`:''}
+  <div><div class="deg">${e(r.degree)}${r.field ? ` — ${e(r.field)}` : ''}</div>${r.institution ? `<div class="inst">${e(r.institution)}</div>` : ''}</div>
+  <div class="edu-r">${r.year ? `<div>${e(r.year)}</div>` : ''} ${r.cgpa ? `<div>${e(r.cgpa)}</div>` : ''}</div>
+</div>`).join('')}` : ''}
 
-${skills.some(g=>g.skills.trim())?`
+${skills.some(g => g.skills.trim()) ? `
 <div class="sec">Technical Skills</div>
-<table class="sk">${skills.filter(g=>g.skills.trim()).map(g=>`<tr><td>${e(g.category)}</td><td>${e(g.skills)}</td></tr>`).join('')}</table>`:''}
+<table class="sk">${skills.filter(g => g.skills.trim()).map(g => `<tr><td>${e(g.category)}</td><td>${e(g.skills)}</td></tr>`).join('')}</table>` : ''}
 
-${form.experience.some(r=>r.title.trim())?`
+${form.experience.some(r => r.title.trim()) ? `
 <div class="sec">Experience</div>
-${form.experience.filter(r=>r.title.trim()).map(r=>`
+${form.experience.filter(r => r.title.trim()).map(r => `
 <div class="item">
   <div class="ihdr">
-    <div><span class="ititle">${e(r.title)}</span>${r.company?` — <span class="ico">${e(r.company)}</span>`:''}</div>
-    <div class="idate">${r.startDate?e(r.startDate):''}${r.endDate||r.current?` – ${r.current?'Present':e(r.endDate)}`:''}</div>
+    <div><span class="ititle">${e(r.title)}</span>${r.company ? ` — <span class="ico">${e(r.company)}</span>` : ''}</div>
+    <div class="idate">${r.startDate ? e(r.startDate) : ''}${r.endDate || r.current ? ` – ${r.current ? 'Present' : e(r.endDate)}` : ''}</div>
   </div>
-  ${r.description.trim()?`<ul class="bul">${bullets(r.description)}</ul>`:''}
-</div>`).join('')}`:''}
+  ${r.description.trim() ? `<ul class="bul">${bullets(r.description)}</ul>` : ''}
+</div>`).join('')}` : ''}
 
-${form.projects.some(r=>r.name.trim())?`
+${form.projects.some(r => r.name.trim()) ? `
 <div class="sec">Projects</div>
-${form.projects.filter(r=>r.name.trim()).map(r=>`
+${form.projects.filter(r => r.name.trim()).map(r => `
 <div class="item">
   <div class="ihdr">
     <span class="ititle">${e(r.name)}</span>
-    ${r.url?`<span class="idate"><a href="https://${e(r.url)}" style="color:#5b21b6">${e(r.url)}</a></span>`:''}
+    ${r.url ? `<span class="idate"><a href="https://${e(r.url)}" style="color:#5b21b6">${e(r.url)}</a></span>` : ''}
   </div>
-  ${r.techStack?`<div class="tech">Stack: ${e(r.techStack)}</div>`:''}
-  ${r.description.trim()?`<ul class="bul">${bullets(r.description)}</ul>`:''}
-</div>`).join('')}`:''}
+  ${r.techStack ? `<div class="tech">Stack: ${e(r.techStack)}</div>` : ''}
+  ${r.description.trim() ? `<ul class="bul">${bullets(r.description)}</ul>` : ''}
+</div>`).join('')}` : ''}
 
-${form.certifications.some(r=>r.title.trim())?`
+${form.certifications.some(r => r.title.trim()) ? `
 <div class="sec">Certifications</div>
 <div class="certs">
-${form.certifications.filter(r=>r.title.trim()).map(r=>
-  `<span>${r.url?`<a href="${e(r.url)}">${e(r.title)}</a>`:e(r.title)}</span>`
-).join('')}
-</div>`:''}
+${form.certifications.filter(r => r.title.trim()).map(r =>
+      `<span>${r.url ? `<a href="${e(r.url)}">${e(r.title)}</a>` : e(r.title)}</span>`
+    ).join('')}
+</div>`: ''}
 
-${form.achievements.some(a=>a.trim())?`
+${form.achievements.some(a => a.trim()) ? `
 <div class="sec">Achievements</div>
-<ul class="ach">${form.achievements.filter(a=>a.trim()).map(a=>`<li>${e(a)}</li>`).join('')}</ul>`:''}
+<ul class="ach">${form.achievements.filter(a => a.trim()).map(a => `<li>${e(a)}</li>`).join('')}</ul>` : ''}
 
 </body></html>`;
 }
 
 // ─── Style atoms (matching project dark theme) ────────────────────────────────
-const card  = 'bg-slate-900/50 border border-purple-500/20 rounded-lg p-6 mb-5';
-const inp   = 'w-full rounded-lg border border-purple-500/20 bg-slate-800/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-purple-500 transition-all';
-const ta    = 'w-full rounded-lg border border-purple-500/20 bg-slate-800/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-purple-500 transition-all resize-none';
+const card = 'bg-slate-900/50 border border-purple-500/20 rounded-lg p-6 mb-5';
+const inp = 'w-full rounded-lg border border-purple-500/20 bg-slate-800/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-purple-500 transition-all';
+const ta = 'w-full rounded-lg border border-purple-500/20 bg-slate-800/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-purple-500 transition-all resize-none';
 const aiBtn = (loading: boolean, label = 'Enhance') =>
   `flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs text-purple-300 hover:bg-purple-500/20 transition-colors disabled:opacity-50 ${loading ? 'opacity-60' : ''}`;
 
@@ -606,9 +606,9 @@ export default function ResumeAnalyzerPage() {
     try {
       const res = await fetch('/api/candidate/profile', {
         method: 'PUT',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
-          'x-user-uid': user.uid 
+          'x-user-uid': user.uid
         },
         body: JSON.stringify(form),
       });
@@ -665,67 +665,10 @@ export default function ResumeAnalyzerPage() {
         wordCount: wordCount || 0,
       });
 
-      // ── Auto-populate Build form ──────────────────────────────────────────
-      if (parsedForm && typeof parsedForm === 'object' && Object.keys(parsedForm).length > 0) {
-        setForm(prev => {
-          const merged: ResumeForm = {
-            name:      (parsedForm.name      as string)  || prev.name,
-            phone:     (parsedForm.phone     as string)  || prev.phone,
-            email:     (parsedForm.email     as string)  || prev.email,
-            headline:  (parsedForm.headline  as string)  || prev.headline,
-            location:  (parsedForm.location  as string)  || prev.location,
-            github:    (parsedForm.github    as string)  || prev.github,
-            linkedin:  (parsedForm.linkedin  as string)  || prev.linkedin,
-            portfolio: (parsedForm.portfolio as string)  || prev.portfolio,
-            bio:       (parsedForm.bio       as string)  || prev.bio,
-            flatSkills:(parsedForm.flatSkills as string) || prev.flatSkills,
-            skillGroups: Array.isArray(parsedForm.skillGroups) && parsedForm.skillGroups.length
-              ? (parsedForm.skillGroups as SkillGroup[])
-              : prev.skillGroups,
-            education: Array.isArray(parsedForm.education) && parsedForm.education.length
-              ? (parsedForm.education as EduRow[]).map(e => ({
-                  degree: e.degree || '', institution: e.institution || '',
-                  year: e.year || '', cgpa: e.cgpa || '', field: e.field || '',
-                }))
-              : prev.education,
-            experience: Array.isArray(parsedForm.experience) && parsedForm.experience.length
-              ? (parsedForm.experience as ExpRow[]).map(e => ({
-                  title: e.title || '', company: e.company || '',
-                  startDate: e.startDate || '', endDate: e.endDate || '',
-                  current: !!e.current,
-                  description: e.description || '',
-                }))
-              : prev.experience,
-            projects: Array.isArray(parsedForm.projects) && parsedForm.projects.length
-              ? (parsedForm.projects as ProjRow[]).map(p => ({
-                  name: p.name || '', url: p.url || '',
-                  techStack: p.techStack || '', description: p.description || '',
-                }))
-              : prev.projects,
-            certifications: Array.isArray(parsedForm.certifications) && parsedForm.certifications.length
-              ? (parsedForm.certifications as CertRow[]).filter(c => c.title?.trim())
-              : prev.certifications,
-            achievements: Array.isArray(parsedForm.achievements) && parsedForm.achievements.length
-              ? (parsedForm.achievements as string[]).filter(a => a?.trim())
-              : prev.achievements,
-          };
-          
-          // Auto-save the merged results to Firestore
-          if (user?.uid) {
-            fetch('/api/candidate/profile', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json', 'x-user-uid': user.uid },
-              body: JSON.stringify(merged),
-            }).then(r => { if (r.ok) toast.success('Profile updated from resume!'); });
-          }
-          
-          return merged;
-        });
-        setBuildPopulated(true);
-        toast.success('Resume analysed — Build section auto-populated!');
-      } else {
-        toast.success('Analysis complete!');
-      }
+      // ── Build Section Auto-populate disabled by user request ──────
+      // The user explicitly requested to NOT auto-populate the Build section
+      // when a resume is uploaded on the Score tab.
+      toast.success('Analysis complete! (Build auto-import is disabled)');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Analysis failed');
     } finally {
@@ -765,9 +708,9 @@ export default function ResumeAnalyzerPage() {
   // ─── Build Tab handlers ─────────────────────────────────────────────────
   async function handleAutoCat() {
     const skills = [...form.flatSkills.split(',').map(s => s.trim()).filter(Boolean),
-      ...form.skillGroups.flatMap(g => g.skills.split(',').map(s => s.trim()).filter(Boolean))];
+    ...form.skillGroups.flatMap(g => g.skills.split(',').map(s => s.trim()).filter(Boolean))];
     if (!skills.length) { toast.error('Add skills to the field above first'); return; }
-    
+
     setAutoCatting(true);
     try {
       const res = await fetch('/api/candidate/categorize-skills', {
@@ -777,14 +720,14 @@ export default function ResumeAnalyzerPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      
+
       const newGroups: SkillGroup[] = [
         { category: 'Programming Languages', skills: data.languages?.join(', ') || '' },
         { category: 'Frameworks & Libraries', skills: data.frameworks?.join(', ') || '' },
         { category: 'Tools & Cloud', skills: data.tools?.join(', ') || '' },
         { category: 'Soft Skills', skills: data.soft?.join(', ') || '' },
       ].filter(g => g.skills);
-      
+
       upd({ skillGroups: newGroups });
       toast.success('Skills auto-categorized with AI!');
     } catch (err: any) {
@@ -825,7 +768,7 @@ export default function ResumeAnalyzerPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      
+
       const ex = [...form.experience];
       ex[idx] = { ...ex[idx], description: data.improved[0] }; // Use first AI suggestion
       upd({ experience: ex });
@@ -845,8 +788,8 @@ export default function ResumeAnalyzerPage() {
       const res = await fetch('/api/candidate/enhance-field', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          type: 'project', 
+        body: JSON.stringify({
+          type: 'project',
           items: proj.description.split('\n').filter(Boolean),
           projectName: proj.name,
           techStack: proj.techStack
@@ -854,7 +797,7 @@ export default function ResumeAnalyzerPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      
+
       const pr = [...form.projects];
       pr[idx] = { ...pr[idx], description: data.enhanced.join('\n') };
       upd({ projects: pr });
@@ -920,10 +863,10 @@ export default function ResumeAnalyzerPage() {
 
   // ─── Render ──────────────────────────────────────────────────────────────
   const TABS: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'score',    label: 'Overall Score', icon: <TrendingUp size={16} />    },
-    { id: 'build',    label: 'Build',         icon: <FileText size={16} />      },
-    { id: 'ats',      label: 'ATS Check',     icon: <BarChart3 size={16} />     },
-    { id: 'generate', label: 'Generate',      icon: <Download size={16} />      },
+    { id: 'score', label: 'Overall Score', icon: <TrendingUp size={16} /> },
+    { id: 'build', label: 'Build', icon: <FileText size={16} /> },
+    { id: 'ats', label: 'ATS Check', icon: <BarChart3 size={16} /> },
+    { id: 'generate', label: 'Generate', icon: <Download size={16} /> },
   ];
 
   return (
@@ -938,11 +881,10 @@ export default function ResumeAnalyzerPage() {
       <div className="flex gap-1 bg-slate-900/60 border border-purple-500/20 rounded-xl p-1 mb-6">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-medium transition-all ${
-              tab === t.id
-                ? 'bg-gradient-to-r from-purple-600 to-blue-500 text-white shadow-lg'
-                : 'text-gray-400 hover:text-white'
-            }`}>
+            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-medium transition-all ${tab === t.id
+              ? 'bg-gradient-to-r from-purple-600 to-blue-500 text-white shadow-lg'
+              : 'text-gray-400 hover:text-white'
+              }`}>
             {t.icon} <span className="hidden sm:inline">{t.label}</span>
           </button>
         ))}
@@ -1029,16 +971,15 @@ export default function ResumeAnalyzerPage() {
                     <p className="text-sm text-gray-400 mt-1">{scoreResult.wordCount} words</p>
                     <div className="mt-3 grid grid-cols-3 gap-3 text-center">
                       {[
-                        { label: 'Sections',        val: `${scoreResult.sectionScores.filter(s => s.present).length}/8` },
-                        { label: 'Quantification',  val: scoreResult.quantification },
-                        { label: 'Action Verbs',    val: scoreResult.actionVerbs },
+                        { label: 'Sections', val: `${scoreResult.sectionScores.filter(s => s.present).length}/8` },
+                        { label: 'Quantification', val: scoreResult.quantification },
+                        { label: 'Action Verbs', val: scoreResult.actionVerbs },
                       ].map(m => (
                         <div key={m.label} className="bg-slate-800/50 rounded-lg py-2 px-3">
                           <p className="text-xs text-gray-400">{m.label}</p>
-                          <p className={`text-sm font-semibold ${
-                            m.val === 'Good' || m.val === 'Strong' ? 'text-green-400' :
+                          <p className={`text-sm font-semibold ${m.val === 'Good' || m.val === 'Strong' ? 'text-green-400' :
                             m.val === 'Moderate' ? 'text-amber-400' : 'text-white'
-                          }`}>{m.val}</p>
+                            }`}>{m.val}</p>
                         </div>
                       ))}
                     </div>
@@ -1046,49 +987,6 @@ export default function ResumeAnalyzerPage() {
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4 mb-5">
-                {/* Strengths */}
-                <div className={card.replace('mb-5','')}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <CheckCircle2 size={16} className="text-green-400" />
-                    <h3 className="text-sm font-semibold text-green-400">Strengths</h3>
-                  </div>
-                  {scoreResult.strengths.length ? scoreResult.strengths.map((s, i) => (
-                    <div key={i} className="flex gap-2 p-2 rounded-lg bg-green-500/10 border border-green-500/20 mb-2">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 shrink-0" />
-                      <p className="text-xs text-green-300">{s}</p>
-                    </div>
-                  )) : <p className="text-xs text-gray-500">No clear strengths detected yet.</p>}
-                </div>
-
-                {/* Improvements */}
-                <div className={card.replace('mb-5','')}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <AlertCircle size={16} className="text-amber-400" />
-                    <h3 className="text-sm font-semibold text-amber-400">Improvements</h3>
-                  </div>
-                  {scoreResult.improvements.map((s, i) => (
-                    <div key={i} className="flex gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-2">
-                      <div className="w-1.5 h-1.5 bg-amber-400 rounded-full mt-1.5 shrink-0" />
-                      <p className="text-xs text-amber-300">{s}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Section breakdown */}
-              <div className={card}>
-                <h3 className="text-sm font-semibold text-white mb-3">Section Breakdown</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {scoreResult.sectionScores.map(s => (
-                    <div key={s.name} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs ${
-                      s.present ? 'bg-green-500/10 border border-green-500/20 text-green-300' : 'bg-slate-800/50 border border-white/5 text-gray-500'}`}>
-                      {s.present ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-                      {s.name}
-                    </div>
-                  ))}
-                </div>
-              </div>
 
               {/* Tip */}
               <div className="rounded-lg border border-purple-500/20 bg-purple-500/8 p-4 text-xs text-gray-300 mb-5">
@@ -1145,9 +1043,9 @@ export default function ResumeAnalyzerPage() {
           <SCard title="Professional Summary">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-gray-400">3 sentences that sell you.</span>
-              <button onClick={handleGenSummary} disabled={genningSum} className={aiBtn(genningSum,'Generate with NLP')}>
+              <button onClick={handleGenSummary} disabled={genningSum} className={aiBtn(genningSum, 'Generate with NLP')}>
                 {genningSum ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                {genningSum ? 'Generating…' : 'Generate with NLP'}
+                {genningSum ? 'Generating…' : 'Enhance'}
               </button>
             </div>
             <textarea className={ta} rows={4} value={form.bio}
@@ -1161,26 +1059,26 @@ export default function ResumeAnalyzerPage() {
             <div className="space-y-3">
               {form.education.map((edu, i) => (
                 <div key={i} className="rounded-lg border border-purple-500/10 bg-slate-800/30 p-4 relative">
-                  <button onClick={() => upd({ education: form.education.filter((_,x)=>x!==i) })}
+                  <button onClick={() => upd({ education: form.education.filter((_, x) => x !== i) })}
                     className="absolute top-3 right-3 text-gray-500 hover:text-white"><X size={14} /></button>
                   <div className="grid grid-cols-2 gap-3 mb-2">
                     <Lbl label="Degree"><input className={inp} value={edu.degree} placeholder="B.E. Computer Science"
-                      onChange={e => { const ed=[...form.education]; ed[i]={...ed[i],degree:e.target.value}; upd({education:ed}); }} /></Lbl>
+                      onChange={e => { const ed = [...form.education]; ed[i] = { ...ed[i], degree: e.target.value }; upd({ education: ed }); }} /></Lbl>
                     <Lbl label="Institution"><input className={inp} value={edu.institution} placeholder="University Name"
-                      onChange={e => { const ed=[...form.education]; ed[i]={...ed[i],institution:e.target.value}; upd({education:ed}); }} /></Lbl>
+                      onChange={e => { const ed = [...form.education]; ed[i] = { ...ed[i], institution: e.target.value }; upd({ education: ed }); }} /></Lbl>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <Lbl label="Year"><input className={inp} value={edu.year} placeholder="2025"
-                      onChange={e => { const ed=[...form.education]; ed[i]={...ed[i],year:e.target.value}; upd({education:ed}); }} /></Lbl>
+                      onChange={e => { const ed = [...form.education]; ed[i] = { ...ed[i], year: e.target.value }; upd({ education: ed }); }} /></Lbl>
                     <Lbl label="CGPA / %"><input className={inp} value={edu.cgpa} placeholder="8.5 / 10"
-                      onChange={e => { const ed=[...form.education]; ed[i]={...ed[i],cgpa:e.target.value}; upd({education:ed}); }} /></Lbl>
+                      onChange={e => { const ed = [...form.education]; ed[i] = { ...ed[i], cgpa: e.target.value }; upd({ education: ed }); }} /></Lbl>
                     <Lbl label="Field / Honours"><input className={inp} value={edu.field} placeholder="Cybersecurity"
-                      onChange={e => { const ed=[...form.education]; ed[i]={...ed[i],field:e.target.value}; upd({education:ed}); }} /></Lbl>
+                      onChange={e => { const ed = [...form.education]; ed[i] = { ...ed[i], field: e.target.value }; upd({ education: ed }); }} /></Lbl>
                   </div>
                 </div>
               ))}
             </div>
-            <button onClick={() => upd({ education:[...form.education,{degree:'',institution:'',year:'',cgpa:'',field:''}] })}
+            <button onClick={() => upd({ education: [...form.education, { degree: '', institution: '', year: '', cgpa: '', field: '' }] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add row
             </button>
@@ -1196,7 +1094,7 @@ export default function ResumeAnalyzerPage() {
             </Lbl>
             <div className="flex items-center justify-between mt-2 mb-4">
               <p className="text-xs text-gray-500">NLP taxonomy matching groups skills automatically.</p>
-              <button onClick={handleAutoCat} disabled={autoCatting} className={aiBtn(autoCatting,'Auto-categorise')}>
+              <button onClick={handleAutoCat} disabled={autoCatting} className={aiBtn(autoCatting, 'Auto-categorise')}>
                 {autoCatting ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />}
                 {autoCatting ? 'Categorising…' : 'Auto-categorise'}
               </button>
@@ -1207,19 +1105,19 @@ export default function ResumeAnalyzerPage() {
                 <div className="space-y-2">
                   {form.skillGroups.map((g, i) => (
                     <div key={i} className="flex gap-2 items-center">
-                      <input className={inp} style={{width:'10.5rem',flexShrink:0}} value={g.category}
+                      <input className={inp} style={{ width: '10.5rem', flexShrink: 0 }} value={g.category}
                         placeholder="e.g. Languages"
-                        onChange={e => { const sg=[...form.skillGroups]; sg[i]={...sg[i],category:e.target.value}; upd({skillGroups:sg}); }} />
+                        onChange={e => { const sg = [...form.skillGroups]; sg[i] = { ...sg[i], category: e.target.value }; upd({ skillGroups: sg }); }} />
                       <input className={`${inp} flex-1`} value={g.skills} placeholder="Python, JavaScript"
-                        onChange={e => { const sg=[...form.skillGroups]; sg[i]={...sg[i],skills:e.target.value}; upd({skillGroups:sg}); }} />
-                      <button onClick={() => upd({ skillGroups: form.skillGroups.filter((_,x)=>x!==i) })}
+                        onChange={e => { const sg = [...form.skillGroups]; sg[i] = { ...sg[i], skills: e.target.value }; upd({ skillGroups: sg }); }} />
+                      <button onClick={() => upd({ skillGroups: form.skillGroups.filter((_, x) => x !== i) })}
                         className="text-gray-500 hover:text-white shrink-0"><X size={14} /></button>
                     </div>
                   ))}
                 </div>
               </>
             )}
-            <button onClick={() => upd({ skillGroups:[...form.skillGroups,{category:'',skills:''}] })}
+            <button onClick={() => upd({ skillGroups: [...form.skillGroups, { category: '', skills: '' }] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add category manually
             </button>
@@ -1233,40 +1131,40 @@ export default function ResumeAnalyzerPage() {
             <div className="space-y-4">
               {form.experience.map((exp, i) => (
                 <div key={i} className="rounded-lg border border-purple-500/10 bg-slate-800/30 p-4 relative">
-                  <button onClick={() => upd({ experience: form.experience.filter((_,x)=>x!==i) })}
+                  <button onClick={() => upd({ experience: form.experience.filter((_, x) => x !== i) })}
                     className="absolute top-3 right-3 text-gray-500 hover:text-white"><X size={14} /></button>
                   <div className="grid grid-cols-2 gap-3 mb-2">
                     <Lbl label="Job Title"><input className={inp} value={exp.title} placeholder="Software Engineer Intern"
-                      onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],title:e.target.value}; upd({experience:ex}); }} /></Lbl>
+                      onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], title: e.target.value }; upd({ experience: ex }); }} /></Lbl>
                     <Lbl label="Company"><input className={inp} value={exp.company} placeholder="Acme Corp"
-                      onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],company:e.target.value}; upd({experience:ex}); }} /></Lbl>
+                      onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], company: e.target.value }; upd({ experience: ex }); }} /></Lbl>
                   </div>
                   <div className="grid grid-cols-2 gap-3 mb-2">
                     <Lbl label="Start Date"><input className={inp} value={exp.startDate} placeholder="Jun 2024"
-                      onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],startDate:e.target.value}; upd({experience:ex}); }} /></Lbl>
+                      onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], startDate: e.target.value }; upd({ experience: ex }); }} /></Lbl>
                     <Lbl label="End Date"><input className={inp} value={exp.endDate} placeholder="Dec 2024" disabled={exp.current}
-                      onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],endDate:e.target.value}; upd({experience:ex}); }} /></Lbl>
+                      onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], endDate: e.target.value }; upd({ experience: ex }); }} /></Lbl>
                   </div>
                   <label className="flex items-center gap-2 text-xs text-gray-400 mb-2 cursor-pointer">
                     <input type="checkbox" checked={exp.current}
-                      onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],current:e.target.checked}; upd({experience:ex}); }} />
+                      onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], current: e.target.checked }; upd({ experience: ex }); }} />
                     Currently working here
                   </label>
                   <Lbl label="Bullet Points (one per line)">
                     <div className="relative">
                       <textarea className={`${ta} pr-24`} rows={4} value={exp.description}
                         placeholder={"Built REST APIs reducing response time by 40%.\nLed migration of legacy codebase to TypeScript."}
-                        onChange={e => { const ex=[...form.experience]; ex[i]={...ex[i],description:e.target.value}; upd({experience:ex}); }} />
-                      <button onClick={() => handleImproveExp(i)} disabled={improvingExp===i}
+                        onChange={e => { const ex = [...form.experience]; ex[i] = { ...ex[i], description: e.target.value }; upd({ experience: ex }); }} />
+                      <button onClick={() => handleImproveExp(i)} disabled={improvingExp === i}
                         className="absolute top-2 right-2 flex items-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-xs text-purple-300 hover:bg-purple-500/20 transition-colors disabled:opacity-50">
-                        {improvingExp===i ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} Improve
+                        {improvingExp === i ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} Improve
                       </button>
                     </div>
                   </Lbl>
                 </div>
               ))}
             </div>
-            <button onClick={() => upd({ experience:[...form.experience,{title:'',company:'',startDate:'',endDate:'',current:false,description:''}] })}
+            <button onClick={() => upd({ experience: [...form.experience, { title: '', company: '', startDate: '', endDate: '', current: false, description: '' }] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add experience
             </button>
@@ -1280,33 +1178,33 @@ export default function ResumeAnalyzerPage() {
             <div className="space-y-4">
               {form.projects.map((proj, i) => (
                 <div key={i} className="rounded-lg border border-purple-500/10 bg-slate-800/30 p-4 relative">
-                  <button onClick={() => upd({ projects: form.projects.filter((_,x)=>x!==i) })}
+                  <button onClick={() => upd({ projects: form.projects.filter((_, x) => x !== i) })}
                     className="absolute top-3 right-3 text-gray-500 hover:text-white"><X size={14} /></button>
                   <div className="grid grid-cols-2 gap-3 mb-2">
                     <Lbl label="Project Name"><input className={inp} value={proj.name} placeholder="Job Tracker App"
-                      onChange={e => { const pr=[...form.projects]; pr[i]={...pr[i],name:e.target.value}; upd({projects:pr}); }} /></Lbl>
+                      onChange={e => { const pr = [...form.projects]; pr[i] = { ...pr[i], name: e.target.value }; upd({ projects: pr }); }} /></Lbl>
                     <Lbl label="GitHub / Live URL"><input className={inp} value={proj.url} placeholder="github.com/user/repo"
-                      onChange={e => { const pr=[...form.projects]; pr[i]={...pr[i],url:e.target.value}; upd({projects:pr}); }} /></Lbl>
+                      onChange={e => { const pr = [...form.projects]; pr[i] = { ...pr[i], url: e.target.value }; upd({ projects: pr }); }} /></Lbl>
                   </div>
                   <Lbl label="Tech Stack (comma-separated)">
                     <input className={`${inp} mb-2`} value={proj.techStack} placeholder="React, Node.js, MongoDB"
-                      onChange={e => { const pr=[...form.projects]; pr[i]={...pr[i],techStack:e.target.value}; upd({projects:pr}); }} />
+                      onChange={e => { const pr = [...form.projects]; pr[i] = { ...pr[i], techStack: e.target.value }; upd({ projects: pr }); }} />
                   </Lbl>
                   <Lbl label="Bullet Points (one per line)">
                     <div className="relative">
                       <textarea className={`${ta} pr-24`} rows={3} value={proj.description}
                         placeholder={"Built a dashboard tracking 200+ job applications.\nIntegrated AI scoring with 90% accuracy."}
-                        onChange={e => { const pr=[...form.projects]; pr[i]={...pr[i],description:e.target.value}; upd({projects:pr}); }} />
-                      <button onClick={() => handleImproveProj(i)} disabled={improvingProj===i}
+                        onChange={e => { const pr = [...form.projects]; pr[i] = { ...pr[i], description: e.target.value }; upd({ projects: pr }); }} />
+                      <button onClick={() => handleImproveProj(i)} disabled={improvingProj === i}
                         className="absolute top-2 right-2 flex items-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-xs text-purple-300 hover:bg-purple-500/20 transition-colors disabled:opacity-50">
-                        {improvingProj===i ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} Enhance
+                        {improvingProj === i ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} Enhance
                       </button>
                     </div>
                   </Lbl>
                 </div>
               ))}
             </div>
-            <button onClick={() => upd({ projects:[...form.projects,{name:'',url:'',techStack:'',description:''}] })}
+            <button onClick={() => upd({ projects: [...form.projects, { name: '', url: '', techStack: '', description: '' }] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add project
             </button>
@@ -1318,15 +1216,15 @@ export default function ResumeAnalyzerPage() {
               {form.certifications.map((cert, i) => (
                 <div key={i} className="flex gap-2">
                   <input className={`${inp} flex-1`} value={cert.title} placeholder="AWS Certified Solutions Architect"
-                    onChange={e => { const c=[...form.certifications]; c[i]={...c[i],title:e.target.value}; upd({certifications:c}); }} />
+                    onChange={e => { const c = [...form.certifications]; c[i] = { ...c[i], title: e.target.value }; upd({ certifications: c }); }} />
                   <input className={`${inp} flex-1`} value={cert.url} placeholder="Certificate URL (optional)"
-                    onChange={e => { const c=[...form.certifications]; c[i]={...c[i],url:e.target.value}; upd({certifications:c}); }} />
-                  <button onClick={() => upd({ certifications: form.certifications.filter((_,x)=>x!==i) })}
+                    onChange={e => { const c = [...form.certifications]; c[i] = { ...c[i], url: e.target.value }; upd({ certifications: c }); }} />
+                  <button onClick={() => upd({ certifications: form.certifications.filter((_, x) => x !== i) })}
                     className="text-gray-500 hover:text-white shrink-0"><X size={14} /></button>
                 </div>
               ))}
             </div>
-            <button onClick={() => upd({ certifications:[...form.certifications,{title:'',url:''}] })}
+            <button onClick={() => upd({ certifications: [...form.certifications, { title: '', url: '' }] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add certification
             </button>
@@ -1340,13 +1238,13 @@ export default function ResumeAnalyzerPage() {
                 <div key={i} className="flex gap-2">
                   <input className={`${inp} flex-1`} value={ach}
                     placeholder="Top 4% on TryHackMe global platform"
-                    onChange={e => { const a=[...form.achievements]; a[i]=e.target.value; upd({achievements:a}); }} />
-                  <button onClick={() => upd({ achievements: form.achievements.filter((_,x)=>x!==i) })}
+                    onChange={e => { const a = [...form.achievements]; a[i] = e.target.value; upd({ achievements: a }); }} />
+                  <button onClick={() => upd({ achievements: form.achievements.filter((_, x) => x !== i) })}
                     className="text-gray-500 hover:text-white shrink-0"><X size={14} /></button>
                 </div>
               ))}
             </div>
-            <button onClick={() => upd({ achievements:[...form.achievements,''] })}
+            <button onClick={() => upd({ achievements: [...form.achievements, ''] })}
               className="mt-3 flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300">
               <Plus size={14} /> Add achievement
             </button>
@@ -1404,8 +1302,8 @@ export default function ResumeAnalyzerPage() {
               <div className="flex flex-col sm:flex-row items-center gap-6 bg-slate-800/30 rounded-xl p-5 border border-purple-500/10">
                 <ScoreRing score={atsResult.score} />
                 <div className="flex-1 text-center sm:text-left">
-                  <p className={`text-lg font-bold ${atsResult.score>=70?'text-green-400':atsResult.score>=45?'text-amber-400':'text-red-400'}`}>
-                    {atsResult.score>=70?'Strong match':atsResult.score>=45?'Moderate match':'Needs improvement'}
+                  <p className={`text-lg font-bold ${atsResult.score >= 70 ? 'text-green-400' : atsResult.score >= 45 ? 'text-amber-400' : 'text-red-400'}`}>
+                    {atsResult.score >= 70 ? 'Strong match' : atsResult.score >= 45 ? 'Moderate match' : 'Needs improvement'}
                   </p>
                   <p className="text-sm text-gray-400 mt-1">ATS Compatibility Score</p>
                   <p className="text-xs text-gray-300 mt-3 leading-relaxed">{atsResult.feedback}</p>
@@ -1501,17 +1399,17 @@ export default function ResumeAnalyzerPage() {
           <div className="mb-6 rounded-xl border border-purple-500/10 bg-slate-800/30 p-4 text-xs text-gray-400 space-y-1">
             <p className="text-white font-semibold mb-2 flex items-center gap-1.5"><Wand2 size={13} /> Current Build Data</p>
             {[
-              ['Name',           form.name || '—'],
-              ['Headline',       form.headline || '—'],
-              ['Education',      `${(form.education || []).filter(e=>e.degree?.trim()).length} row(s)`],
-              ['Experience',     `${(form.experience || []).filter(e=>e.title?.trim()).length} role(s)`],
-              ['Projects',       `${(form.projects || []).filter(p=>p.name?.trim()).length} project(s)`],
-              ['Skills',         form.skillGroups?.length
+              ['Name', form.name || '—'],
+              ['Headline', form.headline || '—'],
+              ['Education', `${(form.education || []).filter(e => e.degree?.trim()).length} row(s)`],
+              ['Experience', `${(form.experience || []).filter(e => e.title?.trim()).length} role(s)`],
+              ['Projects', `${(form.projects || []).filter(p => p.name?.trim()).length} project(s)`],
+              ['Skills', form.skillGroups?.length
                 ? `${form.skillGroups.length} category/categories`
                 : form.flatSkills ? 'Flat list' : '—'],
-              ['Certifications', `${(form.certifications || []).filter(c=>c.title?.trim()).length} row(s)`],
-              ['Achievements',   `${(form.achievements || []).filter(a=>a?.trim()).length} row(s)`],
-            ].map(([k,v]) => (
+              ['Certifications', `${(form.certifications || []).filter(c => c.title?.trim()).length} row(s)`],
+              ['Achievements', `${(form.achievements || []).filter(a => a?.trim()).length} row(s)`],
+            ].map(([k, v]) => (
               <div key={k} className="flex gap-2">
                 <span className="text-gray-500 w-28 shrink-0">{k}</span>
                 <span className="text-white">{v}</span>
