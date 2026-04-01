@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const FIREBASE_PROJECT = 'tjsr-3b6df';
-const FIREBASE_API_KEY = 'AIzaSyATc63JnIr0tRHS-l6PiF5uaJPw7vhe-RU';
+const FIREBASE_PROJECT = ;
+const FIREBASE_API_KEY = ;
 
 // Use Firebase REST API instead of SDK to avoid server-side initialization issues
 async function firestoreGet(uid: string) {
